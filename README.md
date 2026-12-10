@@ -68,6 +68,7 @@ Facts about my infrastructure live in one file, [environment.md](skills/jstack/r
 | [`/show-me-your-work`](skills/show-me-your-work/SKILL.md) | you want a reviewable decision trail. |
 | [`/reflect`](skills/reflect/SKILL.md) | a long task landed and the recipe should become a skill edit. |
 | [`/correct`](skills/correct/SKILL.md) | you keep correcting agents for the same mistakes. |
+| [`/no-prose`](skills/no-prose/SKILL.md) | you want to cut agent-facing markdown bloat. Inventories docs, rules, and skills, replaces enforceable claims with code, types, lints, or tests, deletes dead prose, and drops surviving text that fails blinded ablation. |
 | [`/teach`](skills/teach/SKILL.md) | you want to understand a change or subsystem, diagram by diagram. |
 | [`/tdd`](skills/tdd/SKILL.md) | a bug has a cheap local test path. Failing test first. |
 | [`/benchmark-checklist`](skills/benchmark-checklist/SKILL.md) | you measured a speedup or regression and want the number vetted. |
@@ -77,6 +78,7 @@ Facts about my infrastructure live in one file, [environment.md](skills/jstack/r
 | [`/bro`](skills/bro/SKILL.md) | restate the last message in plain language. |
 | [`/in-your-own-words`](skills/in-your-own-words/SKILL.md) | you want the agent to restate your goal and the problem before it starts. |
 | [`/sharpen`](skills/sharpen/SKILL.md) | you want a prompt rewritten deeper, not bigger, before you send it. The rewrite asks the agent to prototype any choice an experiment can settle and to recommend an option from what it observed, and it leaves product and preference choices to you. It returns the prompt and doesn't do the task. |
+| [`/reframe`](skills/reframe/SKILL.md) | you can't name what you're building, so you can't ask an agent for it clearly. Lists the two or three problems your description could be, teaches 8 to 12 expert terms ranked by how much each would change what you build, borrows terms from 2 or 3 neighboring fields and says where each analogy breaks, then rewrites the description with the new words. |
 | [`/typescript-best-practices`](skills/typescript-best-practices/SKILL.md) | reading or editing TypeScript. |
 | [`/create-verification-skill`](skills/create-verification-skill/SKILL.md) | a project has no scripted way to prove app behavior. |
 | [`/maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md) | a project's verify skill drifted from the app. |
