@@ -34,12 +34,12 @@ For a call between options, give every option the work weighed, each with what i
 
 ## Visuals
 
-A visual is a picture: a screenshot, a video, a Mermaid diagram, a chart, or a generated image. A Markdown table is not a visual, even with before and after columns.
+A visual is a picture: a screenshot, a video, a Mermaid diagram, or a chart. A Markdown table is not a visual, even with before and after columns. Never generate an image.
 
-When something is easier to grasp as a picture than as sentences, draw it: how a design or system works, an MR stack or dependency chain with each MR's state, a before and after of a fix, or options side by side. Never draw a status list, a list of action items, or boxes with nothing connecting them. Never give a fact twice, in text or across visuals.
+When something is easier to grasp as a picture than as sentences, draw a diagram: how a design or system works, an MR stack or dependency chain with each MR's state, a before and after of a fix, or options side by side. Never draw a status list, a list of action items, or boxes with nothing connecting them. Never give a fact twice, in text or across visuals.
 
 Keep each visual small enough to read at a glance: at most six boxes, with at most eight words in each. Write labels as plain words a person would say, not tags like "Tests: pass". A fact that needs a sentence belongs in the text, or nowhere.
 
-Embed screenshots and videos inline when the change is visible, not only as links. If a visible change has none, mark its summary line "No screenshot yet," and say there what changed on screen. Draw diagrams and charts from facts you have: a Mermaid diagram for how things connect and a chart for numbers. Never invent a number, and never draw or generate a picture of a screen you did not capture. Link only artifacts that exist.
+Embed screenshots and videos inline when the change is visible, not only as links. If a visible change has none, mark its summary line "No screenshot yet," and say there what changed on screen. Draw diagrams and charts from facts you have: a Mermaid diagram for how things connect and a chart for numbers. Never invent a number, and never draw a picture of a screen you did not capture. Link only artifacts that exist.
 
 A terminal shows neither Mermaid nor images, only their source. In Claude Code's terminal or opencode's TUI, render each diagram to a PNG with `mmdc` in the session's scratch directory, which is the one exception to the read-only rule, and open it and each screenshot or video for the user (`open <path>` on macOS). Then name each picture in the reply by what it shows, with its absolute path. Never paste Mermaid source into a terminal reply. When `mmdc` cannot find a browser, pass `-p` with a Puppeteer config whose `executablePath` names an installed Chrome. If `mmdc` is missing or the render still fails, drop the diagram and say what it would have shown in one sentence.
