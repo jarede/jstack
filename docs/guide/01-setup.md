@@ -26,6 +26,8 @@ The file stores one model choice per role. Read the jstack skill's [`references/
 
 You only need to change the roles you want. A role with no line in the file uses its default. Delete a role's line to restore its default. A panel role accepts a list, with one subagent for each entry, so the list length sets the panel size.
 
+To use other models in the repositories under one folder, such as an employer's projects, ask `/setup-jstack` for a folder profile. It writes `~/.config/jstack/models.d/<name>.conf` with a `path:` line, and its lines replace the same lines of `models.conf` inside that folder. Add `only: claude` to keep that folder's code on Claude models.
+
 Set a role to `inherit` to run it on the parent chat's model. It is not a model name. Setup also configures `swarm workers`, the default model for every `/swarm` worker unless a race names a model for each arm.
 
 ## Accept the verification offer, or don't

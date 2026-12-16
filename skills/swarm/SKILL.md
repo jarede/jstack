@@ -24,7 +24,7 @@ Open a todolist with one entry per phase before launching anything.
 
 ## Phase B: Fan out
 
-Spawn all N general workers in the background in one message. Spawn per the jstack skill's `references/harness.md` (Dispatch). An `opencode:` worker that writes code uses `opencode2 run` in its own `git worktree add` checkout.
+Spawn all N general workers in the background in one message. Spawn per the jstack skill's `references/harness.md` (Dispatch). An `opencode:` worker that writes code uses `opencode run` in its own `git worktree add` checkout.
 
 When a worker must start from a non-default branch, give it that branch as its base.
 

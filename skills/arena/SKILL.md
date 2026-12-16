@@ -19,7 +19,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 ## Phase B: Fan out
 
-Spawn all N general workers in the background, each with the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected. Spawn per the jstack skill's `references/harness.md` (Dispatch). An `opencode:` runner that writes code uses `opencode2 run` in its own `git worktree add` checkout.
+Spawn all N general workers in the background, each with the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected. Spawn per the jstack skill's `references/harness.md` (Dispatch). An `opencode:` runner that writes code uses `opencode run` in its own `git worktree add` checkout.
 
 If a candidate produces no output, proceed with N-1 and note the dropout.
 

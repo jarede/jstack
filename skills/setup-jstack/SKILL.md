@@ -1,6 +1,6 @@
 ---
 name: setup-jstack
-description: Configure which model jstack uses per role. Detects the Claude aliases and opencode models available and writes ~/.config/jstack/models.conf, which overrides the skill defaults. Use for /setup-jstack, "configure jstack models", or changing jstack's model choices.
+description: Configure which model jstack uses per role. Detects the Claude aliases and opencode models available and writes ~/.config/jstack/models.conf, which overrides the skill defaults, or a folder profile in ~/.config/jstack/models.d/ for the repositories under one folder. Use for /setup-jstack, "configure jstack models", models for one folder or employer, or changing jstack's model choices.
 disable-model-invocation: true
 ---
 
@@ -8,15 +8,24 @@ disable-model-invocation: true
 
 Write `~/.config/jstack/models.conf`, the file that sets jstack's model per role. The roles, the value syntax, and the defaults live in the jstack skill's `references/models.md`. Read it first.
 
+## Folder profile
+
+When the operator wants models for the repositories under one folder ("for the work projects", "for ~/projetos/acme"), write a folder profile instead, per **Folder profiles** in `references/models.md`. Run the same steps with these changes:
+
+- The file is `~/.config/jstack/models.d/<name>.conf`, with `<name>` taken from the folder's last segment. Its first lines are `path: <folder>`, written with `~`, and `only: claude` when the operator wants the folder's code kept on Claude models.
+- Step 2 reads the existing profile, or starts from `models.conf`. Step 3 asks whether to keep the folder's code on Claude. Under `only: claude`, offer only `claude:` aliases, leave `arena cross-judge pool` and `opencode fallback` empty, and say that the arena judge is skipped and an exhausted model stops its role.
+- Step 5 writes every role, so a later change to `models.conf` cannot leak into the folder.
+- Step 6 checks each distinct `claude:` alias too when the harness is opencode, by dispatching `claude-agent/<alias>` with the same one-word brief.
+
 ## Steps
 
 ### 1. Detect available models
 
 - Claude aliases: `opus`, `sonnet`, `haiku`, and `fable` are valid in Claude Code. Write them as `claude:<alias>`.
-- opencode models: run `opencode2 models`. Each line is a valid `opencode:<line>` value. A `#variant` suffix is passed through to `opencode2 run -m` unchanged, so only accept one the operator typed.
+- opencode models: run `opencode models`. Each line is a valid `opencode:<line>` value. A `#variant` suffix is passed through to `opencode run -m` unchanged, so only accept one the operator typed.
 - `inherit` is always valid. It runs the role on the parent chat model.
 
-If `opencode2` is missing, offer only `claude:` values and `inherit`, and say that the opencode defaults cannot run. Never write an `opencode:` id that `opencode2 models` did not print.
+If `opencode` is missing, offer only `claude:` values and `inherit`, and say that the opencode defaults cannot run. Never write an `opencode:` id that `opencode models` did not print.
 
 ### 2. Load current state
 
@@ -30,7 +39,7 @@ In the same question, ask for the `opencode fallback` chain: the ordered `openco
 
 ### 4. Validate
 
-Every `opencode:` value must be a line of `opencode2 models`. Every `claude:` value must be one of the four aliases. Every `opencode fallback` entry must be an `opencode:` value or a `claude:` alias, with no repeats. Check `opencode:` entries against `opencode2 models`; `claude:` entries need no check beyond the alias list. If a choice fails, ask again for that role only.
+Every `opencode:` value must be a line of `opencode models`. Every `claude:` value must be one of the four aliases. Every `opencode fallback` entry must be an `opencode:` value or a `claude:` alias, with no repeats. Check `opencode:` entries against `opencode models`; `claude:` entries need no check beyond the alias list. If a choice fails, ask again for that role only.
 
 ### 5. Write the file
 

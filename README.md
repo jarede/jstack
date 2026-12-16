@@ -6,7 +6,7 @@ The original is MIT licensed. See [LICENSE](LICENSE). The skills keep poteto's r
 
 ## Install
 
-Requirements: macOS or Linux, `bash`, `python3`, `just`. For the full set also `opencode2` (multi-model roles), `glab` (GitLab), and `bun` (the MR watcher and the orchestration CLI).
+Requirements: macOS or Linux, `bash`, `python3`, `just`. For the full set also `opencode` 2 or later (multi-model roles), `glab` (GitLab), and `bun` (the MR watcher and the orchestration CLI).
 
 ```bash
 git clone https://github.com/jarede/jstack.git ~/projetos/jstack
@@ -31,7 +31,7 @@ It is idempotent. Every link that points into this repository is managed by it, 
 
 ## Get started
 
-1. Run `/setup-jstack` once. It detects the Claude aliases and opencode models you have and writes `~/.config/jstack/models.conf`.
+1. Run `/setup-jstack` once. It detects the Claude aliases and opencode models you have and writes `~/.config/jstack/models.conf`. A folder profile in `~/.config/jstack/models.d/` sets different models for the repositories under one folder.
 2. Type `/jstack <task>` whenever the task needs rigor. It matches the task to a playbook, copies the playbook's steps into the todo list, and routes to the other skills as the steps need them.
 3. Unsure which skill fits? `/jstack-help`.
 
@@ -39,7 +39,7 @@ There is no always-on mode. Type `/jstack` at the start of each task. The [guide
 
 ## Models
 
-Roles are split by model strength, as in pstack. Code delegates go to a fast code model through `opencode2 run`. The hardest changes, prose, and judgment go to Claude Opus. Review panels pair two model families. The defaults and the value syntax (`claude:opus`, `opencode:opencode-go/grok-4.7`, `inherit`) live in [models.md](skills/jstack/references/models.md). [harness.md](skills/jstack/references/harness.md) says how each harness spawns each kind of value.
+Roles are split by model strength, as in pstack. Code delegates go to a fast code model through `opencode run`. The hardest changes, prose, and judgment go to Claude Opus. Review panels pair two model families. The defaults and the value syntax (`claude:opus`, `opencode:opencode-go/grok-4.7`, `inherit`) live in [models.md](skills/jstack/references/models.md). [harness.md](skills/jstack/references/harness.md) says how each harness spawns each kind of value.
 
 ## Environment
 

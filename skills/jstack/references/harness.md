@@ -19,7 +19,7 @@ The harness says which agent you are. The terminal host decides how an `opencode
 | **Claude desktop** | `CLAUDE_CODE_ENTRYPOINT=claude-desktop` and neither marker above | background shell with the watchdog (Dispatch) |
 | plain terminal | none of the above | background shell with the watchdog (Dispatch) |
 
-Orca, herdr app, and herdr win over Claude desktop because they wrap the agent's own terminal. Under Orca, a background `opencode2 run` or `opencode run` started from the agent's shell hung with an empty log five times in a row, and the same brief started in an Orca pane ran at once. Inside a host, never launch a delegate as a background shell child. The pane keeps the run visible to the operator next to the coordinator, in the same tab.
+Orca, herdr app, and herdr win over Claude desktop because they wrap the agent's own terminal. Under Orca, a background `opencode run` started from the agent's shell hung with an empty log five times in a row, and the same brief started in an Orca pane ran at once. Inside a host, never launch a delegate as a background shell child. The pane keeps the run visible to the operator next to the coordinator, in the same tab.
 
 ## Tool map
 
@@ -50,15 +50,15 @@ Add `.jstack/` to `.git/info/exclude` before writing there, unless the task says
 
 This section runs one delegate at a time. Under Orca, an Orchestrate program's workers start through `orca.md` instead, so Orca tracks their tasks, dependencies, and gates.
 
-Every role has a model in `~/.config/jstack/models.conf` (see `models.md`). The value decides how you spawn:
+Every role has a model in `~/.config/jstack/models.conf` or in the folder profile that matches (see `models.md`). The value decides how you spawn:
 
-- **`claude:<alias>`** (`opus`, `sonnet`, `haiku`, `fable`). In Claude Code, call `Agent` with `model: "<alias>"`. In opencode there is no Claude provider by default, so run the role as `inherit` and say so in the reply.
+- **`claude:<alias>`** (`opus`, `sonnet`, `haiku`, `fable`). In Claude Code, call `Agent` with `model: "<alias>"`. In opencode, when `opencode models` prints `claude-agent/<alias>`, dispatch it exactly as the `opencode:claude-agent/<alias>` value below. Otherwise there is no Claude provider, so run the role as `inherit` and say so in the reply. Under a profile with `only: claude`, `inherit` is allowed only while the parent chat runs a Claude model. If it does not, stop the role and ask.
 - **`opencode:<provider>/<model>[#variant]`**. In both harnesses, shell out to opencode in the background:
 
   ```bash
   mkdir -p .jstack/runs
   log=.jstack/runs/<name>.log
-  opencode2 run --auto -m <provider>/<model> --title "jstack <role>" \
+  opencode run --auto -m <provider>/<model> --title "jstack <role>" \
     "Read and follow the brief in <abs-path>/.jstack/runs/<name>.brief.md. Write your final report to <abs-path>/.jstack/runs/<name>.report.md." \
     > "$log" 2>&1 &
   pid=$! size=0 idle=0
@@ -73,11 +73,11 @@ Every role has a model in `~/.config/jstack/models.conf` (see `models.md`). The 
   wait "$pid"
   ```
 
-  The loop is the stall watchdog. `opencode2 run` talks to a shared local opencode server and has no timeout of its own. When that server is unhealthy, the request never becomes a session and the client waits forever with an empty log. A run whose log is still empty after 2 minutes never started. A run whose log stops growing for 10 minutes is stuck. Both exit 124, so the background notification arrives instead of silence. Never dispatch without the watchdog.
+  The loop is the stall watchdog. `opencode run` talks to a shared local opencode server and has no timeout of its own. When that server is unhealthy, the request never becomes a session and the client waits forever with an empty log. A run whose log is still empty after 2 minutes never started. A run whose log stops growing for 10 minutes is stuck. Both exit 124, so the background notification arrives instead of silence. Never dispatch without the watchdog.
 
-  Write the brief to the file first. Its first line is the `worker.md` line from the jstack skill's Non-negotiables. It carries everything an `Agent` prompt would carry: the task, file pointers, the output contract, and whether the agent may edit files. Run the command with `run_in_background: true` (Claude Code) or `background: true` (opencode). Read the report when the notification arrives. A missing report means the run failed, so read the log tail before retrying. For a read-only role, say "do not edit files" in the brief. `opencode2 run` has no read-only switch.
+  Write the brief to the file first. Its first line is the `worker.md` line from the jstack skill's Non-negotiables. It carries everything an `Agent` prompt would carry: the task, file pointers, the output contract, and whether the agent may edit files. Run the command with `run_in_background: true` (Claude Code) or `background: true` (opencode). Read the report when the notification arrives. A missing report means the run failed, so read the log tail before retrying. For a read-only role, say "do not edit files" in the brief. `opencode run` has no read-only switch.
 
-  Under a terminal host (see **Which terminal host launched me?**), launch the same command in a split pane of your own tab instead of the background shell. Use the `opencode` binary, not `opencode2`. The pane replaces the watchdog's job of making silence visible, so wait on the pane instead:
+  Under a terminal host (see **Which terminal host launched me?**), launch the same command in a split pane of your own tab instead of the background shell. The pane replaces the watchdog's job of making silence visible, so wait on the pane instead:
 
   - **Orca.** Use the script: `~/.claude/skills/jstack/scripts/dispatch-orca/dispatch-orca --name <name> --model <provider>/<model> --workdir <abs> --brief <abs>/.jstack/runs/<name>.brief.md --report <abs>/.jstack/runs/<name>.report.md --json`, run as a background command in the same turn. It opens the pane in a grid under your own: the first delegate goes below you at full width, and later ones split the largest delegate pane, so the panes settle into two columns. Stagger parallel dispatches by a few seconds, because recovery tells panes apart by diffing the tab. It recovers the pane after a split timeout instead of dispatching again, waits for the report file (not the pane exit), and closes the pane. `--name` takes lowercase letters, digits, `.`, `_`, and `-`. Exit 0 is done, 3 means no pane started and one retry is allowed, 4 means two new panes appeared and the operator must look, 5 means the pane died without a report, 6 means the delegate exited without a report (the pane stays open, so read its tail per **Dispatch failures**, then close it), 7 means a report already sat at `--report` with no dispatch of this unit on record, so nothing ran: move that report aside or pick another `--name` and `--report`, 124 means still running: run the same command again to resume the wait. The manual steps below are what it automates.
   - **Orca, by hand.** `orca terminal split --terminal "$ORCA_TERMINAL_HANDLE" --direction horizontal --command "opencode run --auto -m <provider>/<model> '<prompt>'" --json` opens the pane and returns its `handle`. In Orca, `--direction horizontal` stacks the new pane below and `vertical` puts it to the right, the reverse of what the orca-cli guide says. `orca terminal list --include-visual-layouts --json` shows the tab's pane tree in the same terms. Check that it started with `orca terminal read --terminal <handle> --json` (the first `> build · <model>` line appears within seconds). Arm the wait immediately, in the same turn as the split: `orca terminal wait --terminal <handle> --for exit --timeout-ms 1800000 --json` as a background command. Read `wait.satisfied`, then the report. A timeout from `split` or `wait` is not a failed run. `split` can answer `Timed out waiting for split pane handle` after the pane already started, and `wait` gives up while the delegate keeps working. Before you dispatch again or log the unit as not run, run `orca terminal list --json` and look for the unit's report file. Keep the unit open while a pane it may have started can still be running. A blind second dispatch puts two delegates on the same tree, and they overwrite each other.
@@ -90,15 +90,15 @@ Every role has a model in `~/.config/jstack/models.conf` (see `models.md`). The 
 
 - **`inherit`**. Spawn on the parent's model. In Claude Code, omit `model`. In opencode, use the `general` or `explore` agent.
 
-A panel role (a list) spawns one agent per entry, all in one message. Mixed lists are normal: `claude:opus, opencode:opencode-go/grok-4.7` spawns one `Agent` call and one background `opencode2 run`. Launch them together and wait for all.
+A panel role (a list) spawns one agent per entry, all in one message. Mixed lists are normal: `claude:opus, opencode:opencode-go/grok-4.7` spawns one `Agent` call and one background `opencode run`. Launch them together and wait for all.
 
-`opencode2 run` agents cannot spawn further jstack subagents through `Agent`. A brief for an opencode-run agent never asks it to fan out. Fan out from the parent instead.
+`opencode run` agents cannot spawn further jstack subagents through `Agent`. A brief for an opencode-run agent never asks it to fan out. Fan out from the parent instead.
 
 ### Dispatch failures
 
 - `name must be at most 64 characters`, or every request rejected. A globally enabled MCP server exposes a tool name that is too long for the provider. Write a project `opencode.json` that disables the global MCP servers for the run (`{"mcp":{"<server>":{"enabled":false}}}`), add it to `.git/info/exclude`, and retry. Never edit the operator's global opencode config.
 - The model's limit ran out. The log tail shows HTTP 429 or 402, or text like `rate limit`, `quota`, `usage limit`, `limit reached`, `limit exceeded`, `insufficient credits`, `insufficient balance`, `free tier`, or `payment required`. A 429 may be a passing rate limit, so re-dispatch it once. If it repeats, or any other of these signals appears, follow **Fallback when a model's limit runs out** in `models.md`. That is the only substitution allowed, and only from the operator's `opencode fallback` line.
-- An auth-looking error right after a model id. The id was renamed or removed. Check it with `opencode2 models | grep -x '<provider>/<model>'` and ask the operator to rerun `/setup-jstack`. Never substitute a similar model silently.
+- An auth-looking error right after a model id. The id was renamed or removed. Check it with `opencode models | grep -x '<provider>/<model>'` and ask the operator to rerun `/setup-jstack`. Never substitute a similar model silently.
 - Exit 124 with `STALLED` at the log tail. The watchdog killed a run that never started or stopped moving. In `~/.local/share/opencode/log/opencode.log`, a healthy run shows server activity for its directory (git snapshots) within a second of its `cli starting` line. A stalled one shows nothing after it, often right after a server `InterruptError`. Re-dispatch the same brief once. It counts toward the two retries below.
 - An Orca `split` or `wait` timeout. Not a failure by itself. Recover the pane from `orca terminal list --json` and check for the report file first, per the **Orca** bullet in **Dispatch**. Only a missing pane and a missing report count toward the two retries.
 - Out of context, or a tool error. Re-dispatch with a smaller scope or the same brief on a different model in the same role. Two retries per task, then escalate.
